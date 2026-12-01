@@ -1,0 +1,30 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scene/props/stone_lantern.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/fx/stone_lantern.png" id="2_t"]
+[ext_resource type="Texture2D" path="res://assets/fx/glow.png" id="3_g"]
+[ext_resource type="Texture2D" path="res://assets/fx/shadow.png" id="4_sh"]
+
+[sub_resource type="RectangleShape2D" id="r1"]
+size = Vector2(12, 5)
+
+[node name="StoneLantern" type="StaticBody2D"]
+script = ExtResource("1_s")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+texture = ExtResource("4_sh")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_t")
+offset = Vector2(0, -17)
+
+[node name="Glow" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.55)
+z_index = 5
+position = Vector2(0, -19)
+scale = Vector2(1.4, 1.4)
+texture = ExtResource("3_g")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -2)
+shape = SubResource("r1")

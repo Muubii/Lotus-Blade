@@ -17,12 +17,9 @@ var puncturation_time = 0.2
 signal finished_displaying
 
 func _ready():
-	print("TextBox scene ready and in tree!")
-	print("Label node is: ", label)
 	timer.timeout.connect(_on_LetterDisplayTimer_timeout)
 
 func display_text(text_to_display):
-	print("Displaying text: ", text_to_display)
 	text = text_to_display
 	# Calculate size and wrap before starting letter display
 	label.text = text_to_display
@@ -48,21 +45,15 @@ func _display_letter():
 		label.text += text[letter_index]
 		var ch = text[letter_index]
 		letter_index += 1
-		print("Displaying char: '", ch, "' at index ", letter_index)
 		match ch:
 			"!", ".", ",", "?":
-				print("Starting punctuation timer")
 				timer.start(puncturation_time)
 			" ":
-				print("Starting space timer")
 				timer.start(space_time)
 			_:
-				print("Starting letter timer")
 				timer.start(letter_time)
 	else:
-		print("Finished displaying full text")
 		emit_signal("finished_displaying")
 
 func _on_LetterDisplayTimer_timeout():
-	print("Timer timeout received")
 	_display_letter()

@@ -34,6 +34,8 @@ var _banner: Label
 var _font: Font
 
 var _arrow: Node2D
+var _hud_layer: CanvasLayer
+var _compass_layer: CanvasLayer
 var _compass: Control
 var _compass_label: Label
 
@@ -44,6 +46,7 @@ func _ready():
 	_build_bounds()
 	_build_hud()
 	_build_arrow()
+	add_child(preload("res://Scene/UI/pause_menu.gd").new())
 
 	var cam: Camera2D = player.get_node("Camera2D")
 	cam.limit_left = 0
@@ -115,6 +118,8 @@ func _story_text(text: String, size: int, color := Color.WHITE) -> Label:
 func _wait_for_continue():
 	while true:
 		await get_tree().process_frame
+		if get_tree().paused:
+			continue
 		if Input.is_action_just_pressed("advance_dialog") or Input.is_action_just_pressed("ui_interact") \
 				or Input.is_action_just_pressed("attack"):
 			return
@@ -227,6 +232,10 @@ func _process(_delta):
 				step = 9
 				_show_end_card()
 	_update_skill_bar()
+	# keep the screen clean while someone is talking or a story scene plays
+	var show_hud: bool = player.can_control and not DialogManager.is_dialog_active
+	if _hud_layer: _hud_layer.visible = show_hud
+	if _compass_layer: _compass_layer.visible = show_hud
 
 func _on_player_action(action: String):
 	if step == 3 and action == "dash":
@@ -259,7 +268,7 @@ func _on_golem_died():
 			_last_golem_pos = g.global_position
 	if step == 6:
 		_say("Defeat the corrupted guardians  %d/%d\nCombo, dash away from slams, use Lotus Burst" % [golems.size() - _golems_left, golems.size()])
-	if _golems_left <= 0:
+	if _golems_left <= 0 and step == 6:
 		_spawn_hairpin(_last_golem_pos)
 		_set_step(7)
 
@@ -318,6 +327,7 @@ func _finish():
 
 func _build_hud():
 	var layer := CanvasLayer.new()
+	_hud_layer = layer
 	layer.layer = 10
 	add_child(layer)
 
@@ -420,8 +430,6 @@ func _update_skill_bar():
 func _label(text: String, size: int, color: Color) -> Label:
 	var l := Label.new()
 	l.text = text
-	if _font:
-		l.add_theme_font_override("font", _font)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.09))
@@ -554,6 +562,7 @@ func _target_name() -> String:
 func _build_arrow():
 	# compass bar at the top middle of the screen
 	var layer := CanvasLayer.new()
+	_compass_layer = layer
 	layer.layer = 11
 	add_child(layer)
 

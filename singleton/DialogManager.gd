@@ -5,6 +5,8 @@ extends Node
 
 signal dialog_finished
 
+const GS = preload("res://singleton/GameSettings.gd")
+
 const LETTER_TIME := 0.028
 const PUNCTUATION_TIME := 0.18
 const WHITE := Color(1, 1, 1)
@@ -119,8 +121,6 @@ func _build_ui():
 
 func _label(size: int) -> Label:
 	var l := Label.new()
-	if _font:
-		l.add_theme_font_override("font", _font)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", WHITE)
 	return l
@@ -143,6 +143,7 @@ func play(entries: Array):
 		dialog_lines.append(e.get("text", ""))
 	current_line_index = 0
 	is_dialog_active = true
+	_dialog_scene = get_tree().current_scene
 	_root.visible = true
 	_show_line()
 
@@ -160,8 +161,22 @@ func _show_line():
 	_timer = 0.0
 	_hint.visible = false
 
+## Closes the box immediately (used when the scene changes mid-conversation).
+func close():
+	_root.visible = false
+	is_dialog_active = false
+	_typing = false
+	current_line_index = 0
+	_entries = []
+	dialog_lines.clear()
+
+var _dialog_scene: Node = null   # the scene that opened the current dialog
+
 func _process(delta):
-	if not is_dialog_active:
+	# if that scene is gone (e.g. back to the main menu), the dialog goes with it
+	if is_dialog_active and get_tree().current_scene != _dialog_scene:
+		close()
+	if not is_dialog_active or get_tree().paused:
 		return
 	if _typing:
 		_timer -= delta
@@ -171,7 +186,8 @@ func _process(delta):
 				_finish_typing()
 				break
 			var ch := _text.text[_text.visible_characters - 1]
-			_timer += PUNCTUATION_TIME if ch in ".,!?" else LETTER_TIME
+			var factor: float = GS.of(self).text_speed_factor()
+			_timer += (PUNCTUATION_TIME if ch in ".,!?" else LETTER_TIME) * factor
 	else:
 		# little bounce on the continue marker
 		_hint.position.y = _hint.get_parent().size.y - 36 + sin(Time.get_ticks_msec() / 140.0) * 3.0
@@ -182,7 +198,7 @@ func _finish_typing():
 	_hint.visible = true
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_dialog_active:
+	if not is_dialog_active or get_tree().paused:
 		return
 	if event.is_action_pressed("advance_dialog") or event.is_action_pressed("ui_interact"):
 		get_viewport().set_input_as_handled()

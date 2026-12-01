@@ -6,6 +6,8 @@ extends CharacterBody2D
 ## Lotus Burst: right mouse or Q (hits everything around you, has a cooldown)
 ## Talk / read: E
 
+const GS = preload("res://singleton/GameSettings.gd")
+
 signal health_changed(current: int, maximum: int)
 signal died
 signal action_performed(action: String)   # "attack", "combo", "dash", "burst"
@@ -274,6 +276,8 @@ func _burst_effect():
 	get_tree().create_timer(1.2).timeout.connect(p.queue_free)
 
 func shake(strength: float):
+	if not GS.of(self).screen_shake:
+		return
 	var t := create_tween()
 	for i in 5:
 		t.tween_property(camera, "offset", Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength, 0.03)

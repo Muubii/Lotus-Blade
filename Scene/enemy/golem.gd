@@ -69,6 +69,12 @@ func _physics_process(delta):
 		else:
 			_state = "idle"
 			_sprite.play("idle")
+	# keep some space between guardians so they don't stack on top of each other
+	for other in get_tree().get_nodes_in_group("enemy"):
+		if other != self and is_instance_valid(other):
+			var away: Vector2 = global_position - other.global_position
+			if away.length() < 46.0 and away.length() > 0.01:
+				velocity += away.normalized() * (46.0 - away.length()) * 6.0
 	move_and_slide()
 
 func _face(dx: float):
@@ -82,6 +88,10 @@ func _start_attack(to_player: Vector2):
 
 ## The slam lands on frame 3 of the attack animation.
 func _on_frame_changed():
+	if _state == "attack" and _sprite.animation == "attack" and _sprite.frame == 0:
+		# warn the player: brief pink glow while the arms go up
+		_sprite.modulate = Color(1.5, 1.05, 1.3)
+		create_tween().tween_property(_sprite, "modulate", Color.WHITE, 0.3)
 	if _state == "attack" and _sprite.animation == "attack" and _sprite.frame == 3:
 		if _player and is_instance_valid(_player):
 			var d := _player.global_position - global_position
@@ -91,8 +101,16 @@ func _on_frame_changed():
 func take_damage(amount: int, from_dir: Vector2 = Vector2.ZERO):
 	if _state == "dead":
 		return
-	active = true  # hitting a sleeping golem wakes it up
+	if not active:
+		# dormant guardians are still sealed: the blade just bounces off
+		_pop_text("...", Color(0.75, 0.75, 0.8))
+		var t := create_tween()
+		t.tween_property(_sprite, "position:x", 2.0, 0.04)
+		t.tween_property(_sprite, "position:x", -2.0, 0.04)
+		t.tween_property(_sprite, "position:x", 0.0, 0.04)
+		return
 	health -= amount
+	_pop_text(str(amount), Color(1, 0.85, 0.93) if amount < 30 else Color(1, 0.55, 0.8))
 	_bar.visible = true
 	_bar.value = health
 	_knockback = from_dir.normalized() * 140.0
@@ -102,6 +120,21 @@ func take_damage(amount: int, from_dir: Vector2 = Vector2.ZERO):
 	else:
 		_state = "hurt"
 		_sprite.play("hurt")
+
+func _pop_text(text: String, color: Color):
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 10)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.1))
+	l.add_theme_constant_override("outline_size", 4)
+	l.position = Vector2(randf_range(-14, 4), -88)
+	l.z_index = 30
+	add_child(l)
+	var t := create_tween()
+	t.tween_property(l, "position:y", l.position.y - 16, 0.55).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(l, "modulate:a", 0.0, 0.55).set_delay(0.2)
+	t.tween_callback(l.queue_free)
 
 func _flash():
 	_sprite.modulate = Color(2.2, 1.6, 1.9)

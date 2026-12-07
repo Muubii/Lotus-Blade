@@ -148,6 +148,7 @@
 [ext_resource type="Texture2D" uid="uid://cw1tjf58ce6ku" path="res://RafaelMatos/asset packs/EPIC RPG World - Ancient Ruins/Props/atlas-props-individual sprites/vegetations4_22.png" id="137_l6nuj"]
 [ext_resource type="Texture2D" uid="uid://p5ulmx3dmot7" path="res://RafaelMatos/asset packs/EPIC RPG World - Ancient Ruins/Props/atlas-props-individual sprites/vegetations2_11.png" id="138_3khit"]
 [ext_resource type="Texture2D" uid="uid://cxavigioo2rry" path="res://RafaelMatos/asset packs/EPIC RPG World - Ancient Ruins/Props/atlas-props-individual sprites/vegetations4_18.png" id="139_w1k2j"]
+[ext_resource type="Script" path="res://Scene/props/memory_petal.gd" id="lb_mem"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_cpmj7"]
 radius = 14.0
@@ -1625,3 +1626,13 @@ position = Vector2(368, 540)
 
 [node name="SakuraTrees" type="Node" parent="."]
 script = ExtResource("lb_sak")
+
+[node name="Memory_m1" type="Node2D" parent="ActorsAndProps"]
+position = Vector2(1200, 240)
+script = ExtResource("lb_mem")
+memory_id = "m1"
+
+[node name="Memory_m2" type="Node2D" parent="ActorsAndProps"]
+position = Vector2(760, 640)
+script = ExtResource("lb_mem")
+memory_id = "m2"

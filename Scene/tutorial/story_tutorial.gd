@@ -41,6 +41,7 @@ const ELDER_MAIN := [
 	["elder", "On the Night of Ash, something crept into the sanctuary. Something cold."],
 	["elder", "The stone guardians we built to protect us... it turned their fists against us."],
 	["elder", "The sect scattered to the winds. Yuna fought her way west, to the portal shrine. I saw her go through."],
+	["elder", "That portal leads down into the Lotus Grove, where the sect's Heart Shrine stands. If the ash reached the grove too..."],
 	["kai", "Then I'm going after her."],
 	["elder", "The shrine sleeps while corrupted guardians walk these grounds. Two of them still roam the eastern garden."],
 	["elder", "Put them to rest, and the portal will wake for you. Go, child of the Lotus."],
@@ -54,10 +55,24 @@ const HAIRPIN := [
 	["kai", "Hold on, Yuna. I'm coming."],
 ]
 
-## End card after stepping into the portal.
-const END_CARD := {
-	"top": "— PROLOGUE COMPLETE —",
-	"title": "CHAPTER I",
-	"subtitle": "The Scattered Lotus",
-	"line": "Somewhere beyond the portal, Yuna is waiting.",
+## Memory petals in the Outer Sanctuary (optional collectibles).
+const MEMORIES := {
+	"m1": [
+		["", "A memory stirs: the day they were sworn into the Lotus Sect."],
+		["elder", "Two blades, one oath. Kai. Yuna. Raise your swords."],
+		["yuna", "(whispering) Your hands are shaking."],
+		["kai", "(whispering) So are yours."],
+		["yuna", "...Then we'll shake together."],
+	],
+	"m2": [
+		["", "A memory stirs: sparring in the forest, the summer they turned fifteen."],
+		["kai", "Again! One more round!"],
+		["yuna", "That's what you said ten rounds ago. Admit it, I'm faster."],
+		["kai", "You're faster. I'm stubborn. Stubborn wins eventually."],
+	],
 }
+
+## Shown when the player steps into the portal.
+const PORTAL_CARDS := [
+	"The portal swallows Kai in a rush of petals...",
+]

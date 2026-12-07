@@ -4,6 +4,8 @@ extends CharacterBody2D
 
 signal died
 
+const FX = preload("res://Scene/enemy/enemy_fx.gd")
+
 @export var max_health := 90
 @export var speed := 45.0
 @export var aggro_range := 150.0
@@ -12,6 +14,7 @@ signal died
 @export var attack_cooldown := 1.2
 @export var active := true            ## inactive enemies just idle (tutorial wakes them up)
 @export var sprite_faces_right := true
+@export var heal_drop_chance := 0.0   ## chance to drop a lotus bud on death
 
 var health: int
 var _sprite: AnimatedSprite2D
@@ -146,6 +149,7 @@ func _die():
 	remove_from_group("damageable")
 	$CollisionShape2D.set_deferred("disabled", true)
 	_sprite.play("death")
+	FX.maybe_drop_heal(global_position + Vector2(0, 6), get_parent(), heal_drop_chance)
 	died.emit()
 
 func _on_animation_finished():
@@ -159,3 +163,6 @@ func _on_animation_finished():
 			var t := create_tween()
 			t.tween_property(self, "modulate:a", 0.0, 0.6)
 			t.tween_callback(queue_free)
+
+func is_alive() -> bool:
+	return _state != "dead"
